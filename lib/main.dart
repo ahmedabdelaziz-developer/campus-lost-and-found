@@ -1,11 +1,40 @@
-ï»¿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
 const String baseUrl = 'http://10.1.1.160:5240';
 const String appTitle = 'HWU Lost & found';
+
+final RegExp _lettersOnlyRegex = RegExp(r'^[\p{L}\s]+$', unicode: true);
+
+String? _validateRequired(String? value, String label) {
+  if (value == null || value.trim().isEmpty) {
+    return '$label is required';
+  }
+  return null;
+}
+
+String? _validateNameOnlyLetters(String? value) {
+  final reqError = _validateRequired(value, 'Full Name');
+  if (reqError != null) return reqError;
+  if (!_lettersOnlyRegex.hasMatch(value!.trim())) {
+    return 'Full Name can only contain letters and spaces';
+  }
+  return null;
+}
+
+String? _validateMobileMin11Digits(String? value) {
+  final reqError = _validateRequired(value, 'Mobile Number');
+  if (reqError != null) return reqError;
+  final digitsOnly = value!.replaceAll(RegExp(r'\D'), '');
+  if (digitsOnly.length < 11) {
+    return 'Mobile Number must be at least 11 digits';
+  }
+  return null;
+}
 
 void main() {
   runApp(const CampusLostFoundApp());
@@ -145,53 +174,113 @@ class _FoundItemsTabState extends State<FoundItemsTab> {
   }
 
   void _openClaimDialog(Map<String, dynamic> item) {
+    final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController();
     final mobileCtrl = TextEditingController();
     final descCtrl = TextEditingController();
     final facultyCtrl = TextEditingController();
     final yearCtrl = TextEditingController();
+    bool submitting = false;
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text("Claim: ${item['itemName']}"),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Full Name')),
-              TextField(controller: mobileCtrl, decoration: const InputDecoration(labelText: 'Mobile Number')),
-              TextField(controller: facultyCtrl, decoration: const InputDecoration(labelText: 'Faculty')),
-              TextField(controller: yearCtrl, decoration: const InputDecoration(labelText: 'Year of Study')),
-              TextField(controller: descCtrl, decoration: const InputDecoration(labelText: 'Proof / Item Details')),
-            ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text("Claim: ${item['itemName'] ?? ''}"),
+          content: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(labelText: 'Full Name *'),
+                    textInputAction: TextInputAction.next,
+                    validator: _validateNameOnlyLetters,
+                  ),
+                  TextFormField(
+                    controller: mobileCtrl,
+                    decoration: const InputDecoration(labelText: 'Mobile Number *'),
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: _validateMobileMin11Digits,
+                  ),
+                  TextFormField(
+                    controller: facultyCtrl,
+                    decoration: const InputDecoration(labelText: 'Faculty *'),
+                    textInputAction: TextInputAction.next,
+                    validator: (v) => _validateRequired(v, 'Faculty'),
+                  ),
+                  TextFormField(
+                    controller: yearCtrl,
+                    decoration: const InputDecoration(labelText: 'Year of Study *'),
+                    textInputAction: TextInputAction.next,
+                    validator: (v) => _validateRequired(v, 'Year of Study'),
+                  ),
+                  TextFormField(
+                    controller: descCtrl,
+                    decoration: const InputDecoration(labelText: 'Proof / Item Details *'),
+                    maxLines: 2,
+                    validator: (v) => _validateRequired(v, 'Proof / Item Details'),
+                  ),
+                ],
+              ),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: submitting ? null : () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: submitting
+                  ? null
+                  : () async {
+                      if (!formKey.currentState!.validate()) return;
+                      final messenger = ScaffoldMessenger.of(context);
+                      final navigator = Navigator.of(ctx);
+                      setDialogState(() => submitting = true);
+                      try {
+                        final res = await http.post(
+                          Uri.parse('$baseUrl/api/public/claim-item'),
+                          headers: {'Content-Type': 'application/json'},
+                          body: jsonEncode({
+                            'itemId': item['itemId'] ?? item['id'],
+                            'fullName': nameCtrl.text.trim(),
+                            'mobileNumber': mobileCtrl.text.trim(),
+                            'faculty': facultyCtrl.text.trim(),
+                            'yearOfStudy': yearCtrl.text.trim(),
+                            'itemDescription': descCtrl.text.trim(),
+                          }),
+                        );
+                        if (!ctx.mounted) return;
+                        navigator.pop();
+                        final ok = res.statusCode == 200 || res.statusCode == 201;
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(ok ? 'Claim submitted!' : 'Failed: ${res.body}'),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (!ctx.mounted) return;
+                        navigator.pop();
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text('Error submitting claim: $e')),
+                          );
+                        }
+                      } finally {
+                        if (ctx.mounted) setDialogState(() => submitting = false);
+                      }
+                    },
+              child: Text(submitting ? 'Submitting...' : 'Submit'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () async {
-              final res = await http.post(
-                Uri.parse('$baseUrl/api/public/claim-item'),
-                headers: {'Content-Type': 'application/json'},
-                body: jsonEncode({
-                  'itemId': item['itemId'] ?? item['id'],
-                  'fullName': nameCtrl.text.trim(),
-                  'mobileNumber': mobileCtrl.text.trim(),
-                  'faculty': facultyCtrl.text.trim(),
-                  'yearOfStudy': yearCtrl.text.trim(),
-                  'itemDescription': descCtrl.text.trim(),
-                }),
-              );
-              if (!ctx.mounted) return;
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(res.statusCode == 200 ? 'Claim submitted!' : 'Failed: ${res.body}')),
-              );
-            },
-            child: const Text('Submit'),
-          ),
-        ],
       ),
     );
   }
@@ -291,6 +380,61 @@ class _FoundItemsTabState extends State<FoundItemsTab> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class FoundItemDetailSheet extends StatelessWidget {
+  final Map<String, dynamic> item;
+  final VoidCallback onClaimPressed;
+
+  const FoundItemDetailSheet({
+    super.key,
+    required this.item,
+    required this.onClaimPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final name = (item['itemName'] ?? item['ItemName'] ?? 'Found Item').toString();
+    final desc = (item['description'] ?? item['Description'] ?? '').toString();
+    final rawImg = (item['animeImageUrl'] ?? '').toString().trim();
+    final imageUrl = rawImg.isEmpty
+        ? ''
+        : (rawImg.startsWith('http') ? rawImg : '$baseUrl${rawImg.startsWith('/') ? '' : '/'}$rawImg');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (imageUrl.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.network(
+                imageUrl,
+                height: 220,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox(
+                  height: 140,
+                  child: Center(child: Icon(Icons.image_not_supported, size: 48)),
+                ),
+              ),
+            ),
+          const SizedBox(height: 14),
+          Text(name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+          if (desc.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(desc),
+          ],
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: onClaimPressed,
+            child: const Text("Claim This Item"),
+          ),
+        ],
       ),
     );
   }
@@ -415,59 +559,69 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
     return trimmed.startsWith('/') ? '$baseUrl$trimmed' : '$baseUrl/$trimmed';
   }
 
-  void _openFullImageDialog(String imageUrl, {String title = 'Uploaded Photo'}) {
-    if (imageUrl.isEmpty) return;
-    showDialog(
+  String? _claimIdOf(Map<String, dynamic> claim) {
+    final raw = claim['claimId'] ?? claim['ClaimId'] ?? claim['id'] ?? claim['Id'];
+    if (raw == null) return null;
+    final text = raw.toString().trim();
+    return text.isEmpty ? null : text;
+  }
+
+  Future<void> _deleteClaim(Map<String, dynamic> claim) async {
+    if (_jwt == null) return;
+    final claimId = _claimIdOf(claim);
+    if (claimId == null) {
+      _showMsg('Cannot delete claim: missing ID.');
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.black,
-        insetPadding: const EdgeInsets.all(12),
-        child: Stack(
-          children: [
-            Center(
-              child: InteractiveViewer(
-                minScale: 0.8,
-                maxScale: 4.0,
-                child: Image.network(
-                  imageUrl,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'Could not load full image.',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              left: 12,
-              right: 48,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            Positioned(
-              top: 4,
-              right: 4,
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white),
-                onPressed: () => Navigator.pop(ctx),
-              ),
-            ),
-          ],
-        ),
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Claim'),
+        content: const Text('Are you sure you want to permanently delete this claim?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
       ),
     );
+
+    if (confirmed != true) return;
+
+    try {
+      final res = await http.delete(
+        Uri.parse('$_adminClaimsUrl/$claimId'),
+        headers: {
+          'Authorization': 'Bearer $_jwt',
+          'Accept': 'application/json',
+        },
+      );
+      if (!mounted) return;
+      if (res.statusCode == 200 || res.statusCode == 204) {
+        setState(() {
+          _allClaims.removeWhere((c) => c is Map<String, dynamic> && _claimIdOf(c) == claimId);
+          for (final rawItem in _postedItems) {
+            if (rawItem is Map<String, dynamic>) {
+              for (final key in ['claims', 'claimRequests', 'Claims']) {
+                final list = rawItem[key];
+                if (list is List) {
+                  list.removeWhere((c) => c is Map<String, dynamic> && _claimIdOf(c) == claimId);
+                }
+              }
+            }
+          }
+        });
+        _showMsg('Claim deleted.');
+      } else {
+        _showMsg('Delete failed (${res.statusCode}): ${res.body}');
+      }
+    } catch (e) {
+      _showMsg('Delete error: $e');
+    }
   }
 
   Future<void> _login() async {
@@ -516,19 +670,19 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
         if (claimsRes != null && claimsRes.statusCode == 200) {
           final decoded = jsonDecode(claimsRes.body);
           if (decoded is List) {
-            _allClaims = decoded;
+            _allClaims = List<dynamic>.from(decoded);
           } else if (decoded is Map) {
             final listVal = decoded['claims'] ?? decoded['data'] ?? decoded['items'];
-            if (listVal is List) _allClaims = listVal;
+            if (listVal is List) _allClaims = List<dynamic>.from(listVal);
           }
         }
         if (lostReportsRes != null && lostReportsRes.statusCode == 200) {
           final decoded = jsonDecode(lostReportsRes.body);
           if (decoded is List) {
-            _lostReports = decoded;
+            _lostReports = List<dynamic>.from(decoded);
           } else if (decoded is Map) {
             final listVal = decoded['reports'] ?? decoded['lostReports'] ?? decoded['data'] ?? decoded['items'];
-            if (listVal is List) _lostReports = listVal;
+            if (listVal is List) _lostReports = List<dynamic>.from(listVal);
           }
         }
       });
@@ -547,9 +701,9 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
     }
   }
 
-  List<dynamic> _claimsForItem(Map<String, dynamic> item) {
+  List<Map<String, dynamic>> _claimsForItem(Map<String, dynamic> item) {
     final targetId = (item['itemId'] ?? item['ItemId'] ?? item['id'] ?? item['Id'] ?? '').toString();
-    final matched = <dynamic>[];
+    final matched = <Map<String, dynamic>>[];
 
     final nested = item['claims'] ?? item['claimRequests'] ?? item['Claims'];
     if (nested is List) {
@@ -645,7 +799,7 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
                 OutlinedButton.icon(
                   onPressed: () async {
                     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-                    if (picked != null) {
+                    if (picked != null && ctx.mounted) {
                       setDialogState(() => replacementPhoto = File(picked.path));
                     }
                   },
@@ -667,6 +821,7 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
                   ? null
                   : () async {
                       if (_jwt == null) return;
+                      final navigator = Navigator.of(ctx);
                       setDialogState(() => saving = true);
                       try {
                         final itemId = (item['itemId'] ?? item['ItemId'] ?? item['id'] ?? item['Id'] ?? '').toString();
@@ -686,7 +841,7 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
                         final streamed = await req.send();
                         final body = await streamed.stream.bytesToString();
                         if (!ctx.mounted) return;
-                        Navigator.pop(ctx);
+                        navigator.pop();
 
                         final ok = streamed.statusCode == 200 || streamed.statusCode == 204;
                         _showMsg(
@@ -699,7 +854,7 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
                         }
                       } catch (e) {
                         if (!ctx.mounted) return;
-                        Navigator.pop(ctx);
+                        navigator.pop();
                         _showMsg('Update exception: $e');
                       } finally {
                         if (ctx.mounted) setDialogState(() => saving = false);
@@ -817,7 +972,7 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${itemClaims.length} claim(s) â€¢ ${(item['description'] ?? item['Description'] ?? '').toString()}',
+                  '${itemClaims.length} claim(s) • ${(item['description'] ?? item['Description'] ?? '').toString()}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -853,17 +1008,29 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
                         margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.blueGrey.withOpacity(0.08),
+                          color: Colors.blueGrey.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Column(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Claimant: $claimantName', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            if (mobile.isNotEmpty) Text('Mobile: $mobile'),
-                            if (faculty.isNotEmpty || year.isNotEmpty)
-                              Text('Faculty: $faculty${year.isNotEmpty ? ' â€¢ Year: $year' : ''}'),
-                            if (proof.isNotEmpty) Text('Proof: $proof'),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Claimant: $claimantName', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  if (mobile.isNotEmpty) Text('Mobile: $mobile'),
+                                  if (faculty.isNotEmpty || year.isNotEmpty)
+                                    Text('Faculty: $faculty${year.isNotEmpty ? ' • Year: $year' : ''}'),
+                                  if (proof.isNotEmpty) Text('Proof: $proof'),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline, color: Colors.red),
+                              tooltip: 'Delete claim',
+                              onPressed: () => _deleteClaim(claim),
+                            ),
                           ],
                         ),
                       );
@@ -890,198 +1057,33 @@ class _AdminPortalTabState extends State<AdminPortalTab> {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (_lostReports.isEmpty)
-          const Text('No lost item reports submitted yet.')
+          const Text('No lost item reports loaded.')
         else
           ..._lostReports.map((raw) {
             final report = raw as Map<String, dynamic>;
-            final itemName = (report['lostItemName'] ?? report['LostItemName'] ?? 'Lost Item').toString();
-            final fullName = (report['fullName'] ?? report['FullName'] ?? 'Unknown').toString();
+            final name = (report['fullName'] ?? report['FullName'] ?? 'Unknown').toString();
+            final itemName = (report['lostItemName'] ?? report['LostItemName'] ?? '').toString();
             final mobile = (report['mobileNumber'] ?? report['MobileNumber'] ?? '').toString();
-            final faculty = (report['faculty'] ?? report['Faculty'] ?? '').toString();
-            final year = (report['yearOfStudy'] ?? report['YearOfStudy'] ?? '').toString();
             final desc = (report['description'] ?? report['Description'] ?? '').toString();
-            final rawPhoto = (report['oldPhotoUrl'] ??
-                    report['OldPhotoUrl'] ??
-                    report['photoUrl'] ??
-                    report['PhotoUrl'] ??
-                    '')
-                .toString();
-            final photoUrl = _resolveUrl(rawPhoto);
-
             return Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ExpansionTile(
-                leading: photoUrl.isNotEmpty
-                    ? GestureDetector(
-                        onTap: () => _openFullImageDialog(photoUrl, title: itemName),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: Image.network(
-                            photoUrl,
-                            width: 48,
-                            height: 48,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
-                          ),
-                        ),
-                      )
-                    : const Icon(Icons.search, size: 32),
-                title: Text(
-                  itemName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  'Reported by $fullName${mobile.isNotEmpty ? ' â€¢ $mobile' : ''}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (faculty.isNotEmpty || year.isNotEmpty)
-                          Text('Faculty: $faculty${year.isNotEmpty ? ' â€¢ Year: $year' : ''}'),
-                        if (mobile.isNotEmpty) Text('Mobile: $mobile'),
-                        if (desc.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text('Description: $desc'),
-                        ],
-                        if (photoUrl.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          GestureDetector(
-                            onTap: () => _openFullImageDialog(photoUrl, title: itemName),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                photoUrl,
-                                height: 180,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Text('Could not load uploaded photo.'),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Tap image to view full size',
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                title: Text(itemName.isNotEmpty ? '$itemName ($name)' : name),
+                subtitle: Text([mobile, desc].where((s) => s.isNotEmpty).join(' • ')),
               ),
             );
           }),
         const Divider(height: 32),
-        const Text('Create New Admin', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        TextField(
-          controller: _newAdminUserCtrl,
-          decoration: const InputDecoration(labelText: 'New Admin Username'),
-        ),
+        const Text('Add Admin', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        TextField(controller: _newAdminUserCtrl, decoration: const InputDecoration(labelText: 'New Admin Username')),
         TextField(
           controller: _newAdminPassCtrl,
           obscureText: true,
           decoration: const InputDecoration(labelText: 'New Admin Password'),
         ),
-        const SizedBox(height: 8),
-        FilledButton.tonal(onPressed: _addAdmin, child: const Text('Add Admin')),
+        const SizedBox(height: 10),
+        FilledButton.tonal(onPressed: _addAdmin, child: const Text('Create Admin')),
       ],
-    );
-  }
-}
-
-class FoundItemDetailSheet extends StatelessWidget {
-  final Map<String, dynamic> item;
-  final VoidCallback? onClaimPressed;
-
-  const FoundItemDetailSheet({
-    super.key,
-    required this.item,
-    this.onClaimPressed,
-  });
-
-  String _resolveImageUrl() {
-    final raw = (item['animeImageUrl'] ??
-            item['imageUrl'] ??
-            item['ImageUrl'] ??
-            item['imagePath'] ??
-            item['ImagePath'] ??
-            '')
-        .toString()
-        .trim();
-    if (raw.isEmpty) return '';
-    if (raw.startsWith('http://') || raw.startsWith('https://')) {
-      return raw;
-    }
-    return raw.startsWith('/') ? '$baseUrl$raw' : '$baseUrl/$raw';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final name = (item['itemName'] ?? item['ItemName'] ?? 'Found Item').toString();
-    final description =
-        (item['description'] ?? item['Description'] ?? 'No description provided.').toString();
-    final dateFound = (item['dateFound'] ?? item['DateFound'] ?? '').toString();
-    final imageUrl = _resolveImageUrl();
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (imageUrl.isNotEmpty)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: Image.network(
-                    imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: Colors.grey.shade200,
-                      alignment: Alignment.center,
-                      child: const Icon(Icons.broken_image, size: 48),
-                    ),
-                  ),
-                ),
-              ),
-            const SizedBox(height: 16),
-            Text(
-              name,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            if (dateFound.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(dateFound, style: Theme.of(context).textTheme.bodySmall),
-            ],
-            const SizedBox(height: 14),
-            Text(
-              description,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            if (onClaimPressed != null) ...[
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: onClaimPressed,
-                  child: const Text("It's Mine"),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }
