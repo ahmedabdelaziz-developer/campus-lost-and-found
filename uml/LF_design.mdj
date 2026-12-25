@@ -1,0 +1,68 @@
+{
+	"_type": "Project",
+	"_id": "proj-campus-lost-and-found",
+	"name": "CampusLostAndFound",
+	"ownedElements": [
+		{
+			"_type": "UMLModel",
+			"_id": "model-use-case",
+			"_parent": {
+				"$ref": "proj-campus-lost-and-found"
+			},
+			"name": "UseCaseModel",
+			"ownedElements": [
+				{
+					"_type": "UMLUseCaseDiagram",
+					"_id": "AAAAAAGinWP+4tahl1I=",
+					"_parent": {
+						"$ref": "model-use-case"
+					},
+					"name": "UseCaseDiagram1"
+				}
+			]
+		},
+		{
+			"_type": "UMLModel",
+			"_id": "model-design",
+			"_parent": {
+				"$ref": "proj-campus-lost-and-found"
+			},
+			"name": "DesignModel",
+			"ownedElements": [
+				{
+					"_type": "UMLPackage",
+					"_id": "pkg-flutter",
+					"_parent": {
+						"$ref": "model-design"
+					},
+					"name": "FlutterClient"
+				},
+				{
+					"_type": "UMLPackage",
+					"_id": "pkg-backend",
+					"_parent": {
+						"$ref": "model-design"
+					},
+					"name": "BackendAndQA"
+				},
+				{
+					"_type": "UMLPackage",
+					"_id": "pkg-domain",
+					"_parent": {
+						"$ref": "model-design"
+					},
+					"name": "DomainModels"
+				}
+			]
+		},
+		{
+			"_type": "UMLModel",
+			"_id": "model-deployment",
+			"_parent": {
+				"$ref": "proj-campus-lost-and-found"
+			},
+			"name": "DeploymentModel"
+		}
+	],
+	"documentVersion": 8
+}

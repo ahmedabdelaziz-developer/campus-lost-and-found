@@ -1,0 +1,121 @@
+<mxfile host="Electron" agent="CampusLostAndFound">
+  <diagram id="uml-class-diagram" name="Class Diagram">
+    <mxGraphModel dx="1622" dy="919" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lblClient" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;fontColor=#3b5b82;letterSpacing=1;" value="FLUTTER CLIENT" vertex="1">
+          <mxGeometry height="24" width="280" x="50" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lblApi" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;fontColor=#4b5563;letterSpacing=1;" value="BACKEND &amp; QA (10.1.1.160:5240)" vertex="1">
+          <mxGeometry height="24" width="320" x="455" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lblDomain" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;fontColor=#8a6d1b;letterSpacing=1;whiteSpace=nowrap;" value="EF CORE DOMAIN MODELS" vertex="1">
+          <mxGeometry height="24" width="280" x="910" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="homeShell" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#cfe2ff;strokeColor=#6c8ebf;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;Flutter Widget&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;HomeShell&lt;/b&gt;" vertex="1">
+          <mxGeometry height="156" width="280" x="50" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="homeShell_attr" parent="homeShell" style="text;strokeColor=#6c8ebf;fillColor=#eef5ff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="- currentIndex : int&lt;br&gt;- tabs : List&amp;lt;Widget&amp;gt;" vertex="1">
+          <mxGeometry height="54" width="280" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="homeShell_ops" parent="homeShell" style="text;strokeColor=#6c8ebf;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ build(context) : Widget&lt;br&gt;+ onTabSelected(index : int) : void" vertex="1">
+          <mxGeometry height="56" width="280" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="foundTab" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#cfe2ff;strokeColor=#6c8ebf;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;Flutter Tab&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;FoundItemsTab&lt;/b&gt;" vertex="1">
+          <mxGeometry height="146" width="280" x="50" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="foundTab_attr" parent="foundTab" style="text;strokeColor=#6c8ebf;fillColor=#eef5ff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="- items : List&amp;lt;FoundItem&amp;gt;" vertex="1">
+          <mxGeometry height="44" width="280" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="foundTab_ops" parent="foundTab" style="text;strokeColor=#6c8ebf;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ fetchFoundItems() : Future&amp;lt;void&amp;gt;&lt;br&gt;+ openClaimSheet(itemId) : void" vertex="1">
+          <mxGeometry height="56" width="280" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="adminTab" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;Flutter Tab&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;AdminPortalTab&lt;/b&gt;" vertex="1">
+          <mxGeometry height="160" width="280" x="50" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="adminTab_attr" parent="adminTab" style="text;strokeColor=#6c8ebf;fillColor=#eef5ff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="- jwtToken : String?&lt;br&gt;- claims : List&amp;lt;ClaimDto&amp;gt;" vertex="1">
+          <mxGeometry height="54" width="280" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="adminTab_ops" parent="adminTab" style="text;strokeColor=#6c8ebf;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ login(creds) : Future&amp;lt;void&amp;gt;&lt;br&gt;+ deleteClaim(id : int) : Future&amp;lt;void&amp;gt;" vertex="1">
+          <mxGeometry height="56" width="280" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="adminCtrl" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#c6e5c3;strokeColor=#82b366;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;ASP.NET Core API&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;AdminController&lt;/b&gt;" vertex="1">
+          <mxGeometry height="218" width="300" x="465" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="adminCtrl_attr" parent="adminCtrl" style="text;strokeColor=#82b366;fillColor=#eef8ed;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="- db : AppDbContext&lt;br&gt;- jwt : JwtService" vertex="1">
+          <mxGeometry height="54" width="300" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="adminCtrl_ops" parent="adminCtrl" style="text;strokeColor=#82b366;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ Login(dto) : IActionResult&lt;br&gt;+ GetClaims() : IActionResult&lt;br&gt;+ DeleteClaim(id : int) : IActionResult&lt;br&gt;+ GetLostReports() : IActionResult" vertex="1">
+          <mxGeometry height="118" width="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="qaSuite" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f4cccc;strokeColor=#b85450;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;REST Assured / Java&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;AdminApiContractTest&lt;/b&gt;" vertex="1">
+          <mxGeometry height="156" width="300" x="465" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="qaSuite_attr" parent="qaSuite" style="text;strokeColor=#b85450;fillColor=#fdf2f2;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="- baseUri : String = &quot;http://10.1.1.160:5240&quot;" vertex="1">
+          <mxGeometry height="54" width="300" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="qaSuite_ops" parent="qaSuite" style="text;strokeColor=#b85450;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ verifyClaimsCrud() : void&lt;br&gt;+ verifyDeleteStatus() : void" vertex="1">
+          <mxGeometry height="56" width="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="foundItem" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#ffe699;strokeColor=#d6b656;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;EF Core Entity&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;FoundItem&lt;/b&gt;" vertex="1">
+          <mxGeometry height="178" width="260" x="920" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="foundItem_attr" parent="foundItem" style="text;strokeColor=#d6b656;fillColor=#fff9e6;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ Id : int&lt;br&gt;+ Title : string&lt;br&gt;+ Location : string&lt;br&gt;+ ImageUrl : string" vertex="1">
+          <mxGeometry height="88" width="260" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="foundItem_ops" parent="foundItem" style="text;strokeColor=#d6b656;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ MarkClaimed() : void" vertex="1">
+          <mxGeometry height="44" width="260" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="claimReq" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#ffe699;strokeColor=#d6b656;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;EF Core Entity&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;ClaimRequest&lt;/b&gt;" vertex="1">
+          <mxGeometry height="178" width="260" x="920" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="claimReq_attr" parent="claimReq" style="text;strokeColor=#d6b656;fillColor=#fff9e6;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ Id : int&lt;br&gt;+ FoundItemId : int&lt;br&gt;+ ClaimantName : string&lt;br&gt;+ Status : ClaimStatus" vertex="1">
+          <mxGeometry height="88" width="260" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="claimReq_ops" parent="claimReq" style="text;strokeColor=#d6b656;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ Validate() : bool" vertex="1">
+          <mxGeometry height="44" width="260" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="lostReport" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=46;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#ffe699;strokeColor=#d6b656;" value="&lt;i style=&quot;font-size:10px;&quot;&gt;&amp;laquo;EF Core Entity&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b style=&quot;font-size:12px;&quot;&gt;LostReport&lt;/b&gt;" vertex="1">
+          <mxGeometry height="156" width="260" x="920" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="lostReport_attr" parent="lostReport" style="text;strokeColor=#d6b656;fillColor=#fff9e6;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ Id : int&lt;br&gt;+ StudentId : string&lt;br&gt;+ Description : string" vertex="1">
+          <mxGeometry height="66" width="260" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="lostReport_ops" parent="lostReport" style="text;strokeColor=#d6b656;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=fill;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;html=1;" value="+ Submit() : void" vertex="1">
+          <mxGeometry height="44" width="260" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="homeShell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=open;dashed=1;strokeColor=#475569;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="foundTab">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="foundTab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=open;dashed=1;strokeColor=#475569;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="adminTab">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="foundTab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=open;dashed=1;strokeColor=#3b5b82;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.55;" target="adminCtrl" value="REST / JSON">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="adminTab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=open;dashed=1;strokeColor=#3b5b82;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.35;entryX=0;entryY=0.85;" target="adminCtrl" value="JWT Bearer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="adminCtrl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=diamond;endFill=1;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" target="foundItem" value="1..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="adminCtrl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=diamond;endFill=1;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.58;entryX=0;entryY=0.5;" target="claimReq" value="1..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="adminCtrl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=diamond;endFill=1;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.85;entryX=0.5;entryY=0;" target="lostReport" value="0..*">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="320" />
+              <mxPoint x="840" y="488" />
+              <mxPoint x="1050" y="488" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="qaSuite" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=open;dashed=1;strokeColor=#b85450;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="adminCtrl" value="HTTP asserts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
