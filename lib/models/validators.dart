@@ -1,4 +1,4 @@
-﻿final RegExp _lettersOnlyRegex = RegExp(r'^[\p{L}\s]+$', unicode: true);
+final RegExp _lettersOnlyRegex = RegExp(r'^[\p{L}\s]+$', unicode: true);
 
 class Validators {
   static String? requiredField(String? value, String label) {
@@ -26,4 +26,21 @@ class Validators {
     }
     return null;
   }
+}
+
+String? validateRequired(String? value, String label) {
+  if (value == null || value.trim().isEmpty) {
+    return '$label is required.';
+  }
+  return null;
+}
+
+String? validateYearOfStudy(String? value) {
+  final text = value?.trim() ?? '';
+  if (text.isEmpty) return 'Year of study is required.';
+  final year = int.tryParse(text);
+  if (year == null || year < 1 || year > 7) {
+    return 'Enter a valid year (1-7).';
+  }
+  return null;
 }
