@@ -35,8 +35,9 @@ class _ReportLostTabState extends State<ReportLostTab> {
   String? _validateMobile(String? value) {
     final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) return 'Mobile Number is required.';
-    if (digits.length < 11)
+    if (digits.length < 11) {
       return 'Enter a valid mobile number (at least 11 digits).';
+    }
     return null;
   }
 
